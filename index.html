@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nómina Docentes de Cátedra – CURN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{ --curn-orange:#f28c00; --curn-teal:#00a19a; --ink:#0f172a; }
+    .brand-gradient{background:linear-gradient(90deg,var(--curn-orange),#ffb44a);}
+    .card{border-radius:1rem;border:1px solid #e5e7eb;box-shadow:0 8px 30px rgba(2,8,23,.06)}
+    .logo-fallback{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--curn-orange);color:#fff;font-weight:800;letter-spacing:.5px}
+    @media print {.no-print{display:none!important} body{background:#fff} main{padding:0!important} #recibo{border:none;box-shadow:none}}
+    input::placeholder{color:#9ca3af}
+    .help{min-height:1rem}
+    .legend{display:flex;align-items:center;gap:.5rem}
+    .legend:before{content:"";display:inline-block;width:.6rem;height:.6rem;border-radius:999px;background:var(--curn-orange)}
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  <!-- Bienvenida -->
+  <section id="viewWelcome" class="min-h-screen grid place-items-center p-4 sm:p-6">
+    <div class="w-full max-w-3xl card bg-white overflow-hidden text-center">
+      <div class="brand-gradient h-2 w-full"></div>
+      <div class="p-6 sm:p-10 flex flex-col items-center gap-6">
+        <img id="logoWelcome" alt="Logo CURN" class="h-12 sm:h-14 w-auto rounded" src="" onerror="this.src='';this.classList.add('hidden');"/>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[var(--ink)] tracking-tight">
+          Bienvenido al Sistema de Nómina  Docentes de Cátedra
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base">Corporación Universitaria Rafael Núñez · Casa del Núñez</p>
+        <button id="btnEntrar" class="no-print w-full sm:w-auto inline-flex items-center justify-center rounded-2xl bg-[var(--curn-orange)] text-white px-6 py-3 text-base sm:text-lg font-semibold shadow hover:brightness-95 transition">
+          Entrar al sistema
+        </button>
+        <p class="text-xs text-slate-500 mt-2 sm:mt-4">© Casa del Núñez – CURN · 40 años</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="viewApp" class="hidden">
+    <header class="no-print border-b bg-white">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img id="logoHeader" class="h-9 sm:h-10 w-auto rounded" alt="Logo CURN" src=""
+               onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-fallback',innerText:'UN'}))"/>
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold leading-tight">Nómina – Docentes de Cátedra</h2>
+            <p class="text-xs text-slate-500">Corporación Universitaria Rafael Núñez</p>
+          </div>
+        </div>
+        <button id="volverWelcome" class="no-print rounded-xl bg-[var(--curn-teal)] text-white px-3 py-2 text-sm hover:brightness-95">
+          Inicio
+        </button>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl p-4 sm:p-6 space-y-6 sm:space-y-8">
+      <!-- Formulario -->
+      <section class="card bg-white p-4 sm:p-6 md:p-8">
+        <h3 class="text-lg sm:text-xl font-semibold mb-1 sm:mb-2">Datos y Parámetros</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3 sm:mb-4">Los campos con <span class="text-red-600 font-semibold">*</span> son obligatorios.</p>
+
+        <form id="formNomina" class="space-y-5 sm:space-y-6" novalidate>
+          <fieldset class="space-y-3 sm:space-y-4">
+            <legend class="legend text-sm font-medium text-slate-700">Datos del Docente</legend>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <div>
+                <label class="block text-sm mb-1" for="nombre">Nombre completo <span class="text-red-600">*</span></label>
+                <input id="nombre"
+                  class="w-full rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-base"
+                  required placeholder="Ej. Juan Felipe Rodríguez" autocomplete="name" inputmode="text" minlength="2" maxlength="80"
+                  aria-describedby="err-nombre"/>
+                <p class="help text-xs text-slate-500">Solo letras; permite espacios entre palabras.</p>
+                <p id="err-nombre" class="help text-xs text-red-600"></p>
+              </div>
+
+              <div>
+                <label class="block text-sm mb-1" for="documento">Documento <span class="text-red-600">*</span></label>
+                <input id="documento"
+                  class="w-full rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-base"
+                  required placeholder="C.C. / T.I." autocomplete="off" inputmode="numeric" minlength="6" maxlength="15"
+                  aria-describedby="err-documento"/>
+                <p class="help text-xs text-slate-500">Solo números, 6 a 15 dígitos.</p>
+                <p id="err-documento" class="help text-xs text-red-600"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <div>
+                <label class="block text-sm mb-1" for="facultad">Facultad / Programa</label>
+                <input id="facultad"
+                  class="w-full rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-base"
+                  placeholder="Ej. Facultad de Ingeniería" autocomplete="organization" minlength="2" maxlength="80"
+                  aria-describedby="err-facultad"/>
+                <p class="help text-xs text-slate-500">Solo letras; permite espacios entre palabras.</p>
+                <p id="err-facultad" class="help text-xs text-red-600"></p>
+              </div>
+
+              <div>
+                <label class="block text-sm mb-1" for="correo">Correo institucional</label>
+                <input id="correo" type="email"
+                  class="w-full rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-base"
+                  placeholder="usuario@curn.edu.co o @campusuninunez.edu.co"
+                  aria-describedby="err-correo"
+                  pattern="^[^\s@]+@(curn\.edu\.co|campusuninunez\.edu\.co)$"
+                  title="Usa tu correo institucional: @curn.edu.co o @campusuninunez.edu.co" />
+                <p class="help text-xs text-slate-500">Solo dominios institucionales permitidos.</p>
+                <p id="err-correo" class="help text-xs text-red-600"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="space-y-3 sm:space-y-4 pt-1">
+            <legend class="legend text-sm font-medium text-slate-700">Parámetros de Liquidación</legend>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <div>
+                <label class="block text-sm mb-1" for="valorHora">Valor hora (COP) <span class="text-red-600">*</span></label>
+                <input id="valorHora" type="number" step="100" min="10000" max="80000" placeholder="10.000 – 80.000"
+                  class="w-full rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-base"
+                  required aria-describedby="err-valorHora"/>
+                <p class="help text-xs text-slate-500">Rango permitido de $10.000 a $80.000.</p>
+                <p id="err-valorHora" class="help text-xs text-red-600"></p>
+              </div>
+
+              <div>
+                <label class="block text-sm mb-1" for="horasSemana">Horas por semana <span class="text-red-600">*</span></label>
+                <input id="horasSemana" type="number" step="1" min="0" max="19" placeholder="0 – 19"
+                  class="w-full rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-base"
+                  required aria-describedby="err-horasSemana"/>
+                <p class="help text-xs text-slate-500">Máximo 19 horas por semana.</p>
+                <p id="err-horasSemana" class="help text-xs text-red-600"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <div>
+                <label class="block text-sm mb-1" for="semanas">Semanas del mes</label>
+                <select id="semanas" class="w-full rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-base">
+                  <option value="4" selected>4 (estándar)</option><option value="5">5</option>
+                </select>
+                <p class="help text-xs text-slate-500">Tope mensual total: 76 horas.</p>
+              </div>
+              <div>
+                <label class="block text-sm mb-1" for="observaciones">Observaciones</label>
+                <input id="observaciones" placeholder="Notas internas (opcional)"
+                  class="w-full rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-base" maxlength="200"/>
+                <p class="help text-xs text-slate-500">Se permiten espacios, pero no al inicio.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div id="alerta" class="hidden rounded-xl border border-red-200 bg-red-50 text-red-700 p-3 text-sm" aria-live="polite"></div>
+
+          <!-- SOLO QUEDA ESTE BOTÓN -->
+          <div class="pt-1">
+            <button id="btnCalcular" type="submit" class="no-print w-full sm:w-auto rounded-xl bg-[var(--curn-orange)] text-white px-6 py-3 font-semibold hover:brightness-95 transition">
+              Calcular
+            </button>
+          </div>
+
+          <div class="mt-4 sm:mt-5 rounded-xl bg-orange-50 p-3 text-xs text-orange-900">
+            <p><span class="font-semibold">Fórmula:</span> salario = valor_hora × horas_mes; horas_mes = horas_semana × semanas.</p>
+            <p>Restricciones: 10k ≤ valor_hora ≤ 80k; horas_semana ≤ 19; horas_mes ≤ 76.</p>
+          </div>
+        </form>
+      </section>
+
+      <!-- Recibo -->
+      <section>
+        <div id="recibo" class="card bg-white p-4 sm:p-6 md:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div>
+              <h3 class="text-lg sm:text-xl font-semibold">Resultado del Cálculo</h3>
+              <p class="text-xs sm:text-sm text-slate-500">Vista tipo recibo para impresión y archivo.</p>
+            </div>
+            <span id="badgeEstado" class="self-start text-xs rounded-full px-2 py-1 bg-slate-100 text-slate-600">Pendiente</span>
+          </div>
+          <hr class="my-3 sm:my-4" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-sm">
+            <div><p class="text-slate-500">Docente</p><p id="rNombre" class="font-medium break-words">—</p></div>
+            <div><p class="text-slate-500">Documento</p><p id="rDocumento" class="font-medium break-words">—</p></div>
+            <div><p class="text-slate-500">Facultad / Programa</p><p id="rFacultad" class="font-medium break-words">—</p></div>
+            <div><p class="text-slate-500">Correo</p><p id="rCorreo" class="font-medium break-words">—</p></div>
+            <div><p class="text-slate-500">Fecha de emisión</p><p id="rFecha" class="font-medium">—</p></div>
+            <div><p class="text-slate-500">Folio</p><p id="rFolio" class="font-medium break-words">—</p></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4">
+            <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Valor hora</p><p id="rValorHora" class="text-lg font-semibold">—</p></div>
+            <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Horas mes</p><p id="rHorasMes" class="text-lg font-semibold">—</p><p id="rDetalleHoras" class="text-xs text-slate-500">—</p></div>
+            <div class="rounded-xl p-3" style="background:linear-gradient(135deg,#fff7ed,#ffe7c7)"><p class="text-xs text-orange-700">Salario mensual (cátedra)</p><p id="rSalario" class="text-xl font-bold text-orange-800">—</p></div>
+          </div>
+          <p id="rObs" class="mt-3 sm:mt-4 text-xs text-slate-500 break-words">—</p>
+        </div>
+      </section>
+
+      <!-- Historial -->
+      <section class="card bg-white p-4 sm:p-6 md:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:mb-3">
+          <h3 class="text-lg sm:text-xl font-semibold">Historial</h3>
+          <input id="filtro" type="search" placeholder="Buscar por nombre/doc…" class="no-print w-full sm:w-64 rounded-xl border-slate-300 bg-white shadow-sm focus:outline focus:outline-2 focus:outline-[var(--curn-orange)] text-sm p-2" />
+        </div>
+        <div class="overflow-x-auto rounded-xl border">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="text-left p-2">Fecha</th>
+                <th class="text-left p-2">Docente</th>
+                <th class="text-left p-2">Horas</th>
+                <th class="text-left p-2">$ Hora</th>
+                <th class="text-left p-2">Salario</th>
+                <th class="text-left p-2">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHistorial"></tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-500 mt-2">Los registros se guardan localmente en este navegador (LocalStorage).</p>
+      </section>
+    </main>
+
+    <footer class="no-print border-t bg-white">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 py-4 text-xs text-slate-500 flex items-center justify-between">
+        <span>© Casa del Núñez – CURN · 40 años</span>
+        <span>Sistema de Nómina de Docentes de Cátedra</span>
+      </div>
+    </footer>
+  </section>
+
+  <script type="module">
+    // ===== Utilidades =====
+    const fmtCOP = v => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(v||0);
+    const hoyISO = () => new Date().toISOString();
+    const fechaHumana = iso => new Date(iso).toLocaleString('es-CO',{dateStyle:'medium',timeStyle:'short'});
+    const uid = ()=>'F-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+    const $ = s => document.querySelector(s);
+    const debounce=(fn,ms)=>{let t;return (...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
+
+    // Correo institucional permitido
+    const EMAIL_RE = /^[^\s@]+@(curn\.edu\.co|campusuninunez\.edu\.co)$/i;
+
+    // Normalizaciones / filtros
+    const normalizeSpaces = s => (s||'').replace(/[\u00A0\u200B-\u200D\uFEFF]/g,' ').replace(/\s{2,}/g,' ').trim();
+    const cleanLettersLive = s => (s||'').replace(/[^\p{L}\s]/gu,'').replace(/^\s+/,'').replace(/\s{2,}/g,' ');
+    const cleanLettersFinal = s => normalizeSpaces((s||'').replace(/[^\p{L}\s]/gu,''));
+    const cleanDigits  = s => (s||'').replace(/\D+/g,'');
+    const toTitle = s => normalizeSpaces(s).toLowerCase().replace(/\p{L}+/gu,w=>w[0].toUpperCase()+w.slice(1));
+
+    // Storage
+    const STORAGE_KEY = 'curn_nomina_records';
+    const leerHistorial = () => {try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return[]}};
+    const escribirHistorial = arr => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+
+    // Vistas
+    const viewWelcome = $('#viewWelcome');
+    const viewApp     = $('#viewApp');
+    $('#btnEntrar')?.addEventListener('click', ()=>{viewWelcome.classList.add('hidden');viewApp.classList.remove('hidden')});
+    $('#volverWelcome')?.addEventListener('click', ()=>{viewApp.classList.add('hidden');viewWelcome.classList.remove('hidden')});
+
+    // Form / elementos
+    const form = $('#formNomina'), alerta = $('#alerta');
+    const iNombre = $('#nombre'), iDocumento = $('#documento'), iFacultad = $('#facultad'), iCorreo = $('#correo');
+    const iValorHora = $('#valorHora'), iHorasSemana = $('#horasSemana'), iSemanas = $('#semanas'), iObs = $('#observaciones');
+
+    const errNombre=$('#err-nombre'), errDocumento=$('#err-documento'), errFacultad=$('#err-facultad'), errCorreo=$('#err-correo'),
+          errValorHora=$('#err-valorHora'), errHorasSemana=$('#err-horasSemana');
+
+    const rNombre=$('#rNombre'), rDocumento=$('#rDocumento'), rFacultad=$('#rFacultad'), rCorreo=$('#rCorreo'),
+          rFecha=$('#rFecha'), rFolio=$('#rFolio'), rValorHora=$('#rValorHora'), rHorasMes=$('#rHorasMes'),
+          rDetalleHoras=$('#rDetalleHoras'), rSalario=$('#rSalario'), rObs=$('#rObs'), badgeEstado=$('#badgeEstado');
+
+    const filtro = $('#filtro'), tbodyHistorial = $('#tbodyHistorial');
+
+    let ultimoCalculo=null;
+
+    // ===== Sanitización en tiempo real =====
+    [iNombre,iFacultad].forEach(inp=>{
+      inp?.addEventListener('input', ()=> { inp.value = cleanLettersLive(inp.value); });
+      inp?.addEventListener('blur',  ()=> { inp.value = cleanLettersFinal(inp.value); });
+      inp?.addEventListener('paste', e=>{
+        e.preventDefault();
+        const t=(e.clipboardData||window.clipboardData).getData('text');
+        document.execCommand('insertText',false, cleanLettersLive(t));
+      });
+    });
+    // Documento: solo números
+    iDocumento?.addEventListener('input', ()=> iDocumento.value = cleanDigits(iDocumento.value));
+    iDocumento?.addEventListener('paste', e=>{
+      e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text');
+      document.execCommand('insertText',false,cleanDigits(t));
+    });
+    // Correo: sin espacios y en minúscula
+    iCorreo?.addEventListener('input', ()=> iCorreo.value = iCorreo.value.replace(/\s+/g,'').toLowerCase());
+    iCorreo?.addEventListener('blur',  ()=> iCorreo.value = iCorreo.value.replace(/\s+/g,'').toLowerCase());
+    // Observaciones: permite espacios, pero NO al inicio
+    iObs?.addEventListener('input', ()=> iObs.value = iObs.value.replace(/^[\s\u00A0\u200B-\u200D\uFEFF]+/,''));    
+
+    // ===== Clamp en tiempo real (topes) =====
+    // Valor hora: tope 80.000
+    iValorHora?.addEventListener('input', ()=>{
+      let v = Math.floor(Number(iValorHora.value) || 0);
+      if (v > 80000) v = 80000;
+      if (v < 0) v = 0;
+      iValorHora.value = v;
+    });
+    iValorHora?.addEventListener('paste', (e)=>{
+      e.preventDefault();
+      const t=(e.clipboardData||window.clipboardData).getData('text').replace(/\D+/g,'');
+      let v = Math.floor(Number(t) || 0);
+      if (v > 80000) v = 80000;
+      if (v < 0) v = 0;
+      document.execCommand('insertText', false, String(v));
+    });
+    // Horas por semana: 0..19
+    iHorasSemana?.addEventListener('input', ()=>{
+      let v = Math.floor(Number(iHorasSemana.value) || 0);
+      if (v > 19) v = 19;
+      if (v < 0) v = 0;
+      iHorasSemana.value = v;
+    });
+    iHorasSemana?.addEventListener('paste', (e)=>{
+      e.preventDefault();
+      const t=(e.clipboardData||window.clipboardData).getData('text').replace(/\D+/g,'');
+      let v = Math.floor(Number(t) || 0);
+      if (v > 19) v = 19;
+      if (v < 0) v = 0;
+      document.execCommand('insertText', false, String(v));
+    });
+    // Evitar que la rueda del mouse cambie números
+    [iValorHora, iHorasSemana].forEach(inp=>{
+      inp?.addEventListener('wheel', (e)=> inp===document.activeElement && e.preventDefault(), {passive:false});
+    });
+
+    // ===== Validación =====
+    const setErr = (el, p, msg) => { p.textContent = msg||''; el.setAttribute('aria-invalid', msg ? 'true':'false'); el.dataset.invalid = msg ? 'true':'false'; };
+    function validar(payload){
+      let ok=true;
+
+      if(!payload.nombre){ setErr(iNombre,errNombre,'Ingresa el nombre.'); ok=false; }
+      else if(!/^[\p{L}]{2,}(?:\s[\p{L}]+)*$/u.test(payload.nombre)){ setErr(iNombre,errNombre,'Solo letras y un espacio entre palabras (2–80).'); ok=false; }
+      else setErr(iNombre,errNombre,'');
+
+      if(!payload.documento){ setErr(iDocumento,errDocumento,'Ingresa el documento.'); ok=false; }
+      else if(!/^\d{6,15}$/.test(payload.documento)){ setErr(iDocumento,errDocumento,'Solo números (6–15 dígitos).'); ok=false; }
+      else setErr(iDocumento,errDocumento,'');
+
+      if(payload.facultad && !/^[\p{L}]{2,}(?:\s[\p{L}]+)*$/u.test(payload.facultad)){ setErr(iFacultad,errFacultad,'Solo letras y un espacio (2–80).'); ok=false; }
+      else setErr(iFacultad,errFacultad,'');
+
+      if(payload.correo){
+        if(!EMAIL_RE.test(payload.correo)){ setErr(iCorreo, errCorreo, 'Correo institucional: @curn.edu.co o @campusuninunez.edu.co.'); ok=false; }
+        else setErr(iCorreo, errCorreo, '');
+      } else setErr(iCorreo, errCorreo, '');
+
+      const vh=Number(payload.valorHora);
+      if(!Number.isFinite(vh)) { setErr(iValorHora,errValorHora,'Ingresa el valor de hora.'); ok=false; }
+      else if(vh<10000 || vh>80000){ setErr(iValorHora,errValorHora,'Debe estar entre 10.000 y 80.000.'); ok=false; }
+      else setErr(iValorHora,errValorHora,'');
+
+      const hs=Number(payload.horasSemana);
+      if(!Number.isFinite(hs)) { setErr(iHorasSemana,errHorasSemana,'Ingresa horas por semana.'); ok=false; }
+      else if(hs>19 || hs<0){ setErr(iHorasSemana,errHorasSemana,'0–19 horas por semana.'); ok=false; }
+      else setErr(iHorasSemana,errHorasSemana,'');
+
+      const semanas = Number(payload.semanas||4);
+      const horasMes = Math.trunc((Number.isFinite(hs)?hs:0) * semanas);
+      if(horasMes>76){ setErr(iHorasSemana,errHorasSemana,`Tope mensual 76 h (actual: ${horasMes}).`); ok=false; }
+
+      return {ok, horasMes};
+    }
+
+    // ===== Render =====
+    function renderRecibo(m){
+      const toTitle = s => normalizeSpaces(s).toLowerCase().replace(/\p{L}+/gu,w=>w[0].toUpperCase()+w.slice(1));
+      rNombre.textContent = toTitle(m.nombre)||'—';
+      rDocumento.textContent = m.documento||'—';
+      rFacultad.textContent = m.facultad?toTitle(m.facultad):'—';
+      rCorreo.textContent = m.correo||'—';
+      rFecha.textContent = fechaHumana(m.fecha);
+      rFolio.textContent = m.folio;
+      rValorHora.textContent = fmtCOP(m.valorHora);
+      rHorasMes.textContent = m.horasMes;
+      rDetalleHoras.textContent = `${m.horasSemana} h/sem • ${m.semanas} sem`;
+      rSalario.textContent = fmtCOP(m.salario);
+      rObs.textContent = m.observaciones?`Observaciones: ${m.observaciones}`:'—';
+      badgeEstado.textContent='Calculado';
+      badgeEstado.className='text-xs rounded-full px-2 py-1 bg-emerald-50 text-emerald-700';
+    }
+
+    // Historial
+    const pintarHistorial = (arr)=>{
+      const q=(filtro?.value||'').toLowerCase();
+      const filtered=arr.filter(r=>!q || r.nombre.toLowerCase().includes(q) || r.documento.toLowerCase().includes(q));
+      tbodyHistorial.innerHTML = filtered.map(r=>`
+        <tr class="border-b last:border-0">
+          <td class="p-2 whitespace-nowrap">${fechaHumana(r.fecha)}</td>
+          <td class="p-2 whitespace-nowrap">${toTitle(r.nombre)}</td>
+          <td class="p-2 whitespace-nowrap">${r.horasMes} (${r.horasSemana}×${r.semanas})</td>
+          <td class="p-2 whitespace-nowrap">${fmtCOP(r.valorHora)}</td>
+          <td class="p-2 whitespace-nowrap font-medium">${fmtCOP(r.salario)}</td>
+          <td class="p-2 whitespace-nowrap">
+            <button data-folio="${r.folio}" class="text-[var(--curn-teal)] hover:underline">Ver</button>
+            <button data-del="${r.folio}" class="text-red-600 hover:underline ml-2">Borrar</button>
+          </td>
+        </tr>`).join('');
+
+      tbodyHistorial.querySelectorAll('button[data-folio]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ const arr=leerHistorial(); const item=arr.find(x=>x.folio===btn.dataset.folio); if(item){ ultimoCalculo=item; renderRecibo(item); window.scrollTo({top:0,behavior:'smooth'});} });
+      });
+      tbodyHistorial.querySelectorAll('button[data-del]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ const arr=leerHistorial(); const next=arr.filter(x=>x.folio!==btn.dataset.del); localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); pintarHistorial(next); });
+      });
+    };
+    filtro?.addEventListener('input', debounce(()=>pintarHistorial(leerHistorial()),150));
+
+    // Submit: calcular y guardar automáticamente
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      alerta.classList.add('hidden'); alerta.textContent='';
+
+      const payload={
+        nombre: cleanLettersFinal(iNombre.value),
+        documento: cleanDigits(iDocumento.value),
+        facultad: cleanLettersFinal(iFacultad.value),
+        correo: iCorreo.value.replace(/\s+/g,'').toLowerCase(),
+        valorHora: Number(iValorHora.value),
+        horasSemana: Number(iHorasSemana.value),
+        semanas: Number(iSemanas.value),
+        observaciones: iObs.value.replace(/^[\s\u00A0\u200B-\u200D\uFEFF]+/,''),
+      };
+
+      const v=validar(payload);
+      if(!v.ok){
+        alerta.textContent='Revisa los campos marcados en rojo.';
+        alerta.classList.remove('hidden');
+        document.querySelector('[data-invalid="true"]')?.focus();
+        return;
+      }
+
+      const horasMes=v.horasMes; const salario=payload.valorHora*horasMes;
+      const recibo={...payload, horasMes, salario, fecha:hoyISO(), folio:uid()};
+      ultimoCalculo=recibo; renderRecibo(recibo);
+      window.scrollTo({top:0,behavior:'smooth'});
+
+      // Guardar automáticamente en historial
+      const arr=leerHistorial(); arr.unshift(recibo); escribirHistorial(arr); pintarHistorial(arr);
+    });
+
+    // Carga inicial
+    pintarHistorial(leerHistorial());
+  </script>
+</body>
+</html>
